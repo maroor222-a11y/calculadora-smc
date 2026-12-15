@@ -41,6 +41,8 @@ python3 $P/pdf_plano.py plano.dxf x0 x1 y0 y1 plano.pdf [--sin-medidas] [--negro
 | Texto `PAN` | Panadería 1,00 × 0,40, 2,00 m de alto |
 | Polilínea cerrada de color y medida del catálogo | Equipo (RVC, mural, SMR, cámara, frutero, caja) |
 
+**Caja de supermercado** (`cajasuper`): mostrador 1,60 × 0,60 m, 0,90 m de alto, blanco con perfil de aluminio, esquinas y parachoques negros; mitad del frente con 3 baldas de impulso hacia el cliente y módulo 0,60 × 0,60 en L por detrás, del lado de la cajera. En el DWG: rectángulo cerrado de 1,60 × 0,60. Sin plano, se pone a mano en `escena.json` → `equip` con `"kind": "cajasuper"`.
+
 Las medidas, colores y alturas están en `catalogo.json`. Para añadir un mueble nuevo, se añade una línea al catálogo y su dibujo en `plantilla.html`.
 
 ## Ajustes por tienda (config.json)

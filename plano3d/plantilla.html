@@ -269,6 +269,38 @@ function caja(g, L, D){   // cuerpo y encimera de 0,60 (cajera, -z) + baldas inc
     box(gr, L-0.06, 0.06, 0.015, 0, 0.025, sh/2, M.lip, false);
   }
 }
+// Caja de supermercado (foto Mary): mostrador 1,60 × 0,60 + módulo 0,60 × 0,60 en L, lado cajera (-z)
+function cajaSuper(g, L, D){
+  const H = 0.90, pl = 0.08;
+  const negro = new THREE.MeshStandardMaterial({color:0x121316, roughness:.6});
+  const silver = new THREE.MeshStandardMaterial({color:0xaab0b8, metalness:.7, roughness:.35});
+  const strip = new THREE.MeshStandardMaterial({color:0xd9cfe8, transparent:true, opacity:.7, roughness:.3});
+  function bloque(w, d, x, z, abiertoFrente){
+    box(g, w-0.06, pl, d-0.06, x, pl/2, z, negro);
+    if(!abiertoFrente){ box(g, w, H-pl-0.06, d, x, pl+(H-pl-0.06)/2, z, M.white); }
+    box(g, w+0.03, 0.06, d+0.03, x, H-0.03, z, silver);                 // perfil de aluminio
+    box(g, w-0.04, 0.012, d-0.04, x, H+0.002, z, M.white, false);        // encimera
+    for(const sx of [-1,1]) for(const sz of [-1,1]) box(g, 0.06, 0.07, 0.06, x+sx*(w/2-0.01), H-0.03, z+sz*(d/2-0.01), negro, false);
+  }
+  // mitad maciza (+x) y mitad con baldas de impulso hacia el cliente (-x)
+  const h = L/2;
+  bloque(h, D, h/2, 0, false);
+  bloque(h, D, -h/2, 0, true);
+  box(g, h, H-pl-0.06, D/2, -h/2, pl+(H-pl-0.06)/2, -D/4, M.white);       // cuerpo lado cajera
+  box(g, 0.03, H-pl-0.06, D, -L/2+0.015, pl+(H-pl-0.06)/2, 0, M.white);    // lateral
+  for(const y of [0.14, 0.40, 0.66]){
+    box(g, h-0.05, 0.02, D/2-0.02, -h/2, y, D/4, M.shelf);
+    box(g, h-0.05, 0.04, 0.01, -h/2, y+0.01, D/2-0.005, strip, false);
+  }
+  // parachoques negros a media altura
+  box(g, h-0.04, 0.05, 0.04, h/2, 0.42, D/2+0.02, negro, false);
+  box(g, 0.04, 0.05, D-0.04, -L/2-0.02, 0.42, 0, negro, false);
+  box(g, 0.04, 0.05, D-0.04, L/2+0.02, 0.42, 0, negro, false);
+  // módulo 0,60 × 0,60 en L por detrás (lado cajera), en el extremo +x
+  bloque(0.60, 0.60, L/2-0.30, -D/2-0.30, false);
+  box(g, 0.04, 0.05, 0.56, L/2+0.02, 0.42, -D/2-0.30, negro, false);
+  box(g, 0.56, 0.05, 0.04, L/2-0.30, 0.42, -D/2-0.62, negro, false);
+}
 const fruteros = S.equip.filter(e=>e.kind==='frutero');
 function frutero(g, e){
   const L = e.L, D = e.D, h = 0.72;
@@ -290,18 +322,19 @@ function frutero(g, e){
 }
 const groupLabel = {};
 for(const e of S.equip){
-  const g = placed(e.c, e.ang, (e.kind==='frutero' || e.kind==='camara') ? false : facesOut(e.c, e.ang));
+  const g = placed(e.c, e.ang, (e.kind==='frutero' || e.kind==='camara' || e.kind==='cajasuper') ? false : facesOut(e.c, e.ang));
   if(e.kind==='vertical') rvc(g, e.L, e.D, e.H, e.doors || 2);
   else if(e.kind==='mural') mural(g, e.L, e.D, e.H);
   else if(e.kind==='arcon') arcon(g, e.L, e.D, e.H);
   else if(e.kind==='camara') camara(g, e.L, e.D, e.H);
   else if(e.kind==='pan') panaderia(g, e.L, e.D, e.H);
   else if(e.kind==='caja') caja(g, e.L, e.D);
+  else if(e.kind==='cajasuper') cajaSuper(g, e.L, e.D);
   else if(e.kind==='frutero') frutero(g, e);
   else box(g, e.L, e.H, e.D, 0, e.H/2, 0, M.wood);
   tag(g, e.kind==='camara' ? `${e.info} · ${fmt(e.L)} × ${fmt(e.D)} × ${fmt(e.H)} m` : e.info);
   if(e.kind==='pan' || e.kind==='frutero'){ (groupLabel[e.kind] ||= []).push(e); }
-  else label(e.kind==='caja' ? 'Caja' : e.name, e.c, e.H + 0.35);
+  else label((e.kind==='caja'||e.kind==='cajasuper') ? 'Caja' : e.name, e.c, e.H + 0.35);
 }
 for(const [k, es] of Object.entries(groupLabel)){
   const cx = es.reduce((s,e)=>s+e.c[0],0)/es.length, cy = es.reduce((s,e)=>s+e.c[1],0)/es.length;
@@ -322,6 +355,7 @@ if(kinds.has('frutero')) leg('#2fa84f', 'Fruteros 0,80 × 1,60 m');
 if(kinds.has('vertical') || kinds.has('mural')) leg('#ffffff', 'Frío vertical (armarios y murales)');
 if(kinds.has('arcon')) leg('#9aa3ae', 'Arcones congeladores');
 if(kinds.has('camara')) leg('#f2f5f8', 'Cámara de frío');
+if(kinds.has('cajasuper')) leg('#ffffff', 'Caja 1,60 × 0,60 + módulo 0,60 × 0,60', 'border-bottom:3px solid #26282c');
 if(kinds.has('caja')) leg('#f3f4f5', 'Mostrador de caja', `border-bottom:3px solid ${S.canto}`);
 if(S.walls.length){ const w = S.walls.find(w=>!w.over) || S.walls[0]; label(`Estantería pared ${fmt(S.shelf.alto)} m`, w.c, S.shelf.alto + 0.45); }
 if(S.islands.length){ const i = S.islands[0], s = i.segs, m = (s[0][0]+s[s.length-1][1])/2, a = THREE.MathUtils.degToRad(i.ang);

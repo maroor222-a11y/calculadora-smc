@@ -12,6 +12,7 @@
     {"nombre": "Cámara de frío", "tipo": "camara", "color": [4], "L": [2.5, 8.0], "D": [1.2, 4.0], "alto": 2.0, "info": "Cámara de frío"},
     {"nombre": "Frutero", "tipo": "frutero", "color": [3], "L": [1.5, 1.7], "D": [0.7, 0.9], "alto": 0.9, "info": "Frutero · 0,80 × 1,60 m"},
     {"nombre": "Panadería", "tipo": "pan", "color": [2], "L": [0.9, 3.1], "D": [0.35, 0.5], "alto": 2.0, "modulo": 1.0, "texto": "^PAN$", "medida": [1.0, 0.4], "info": "Panadería · 1,00 m · 2,00 m de alto"},
+    {"nombre": "Caja supermercado", "tipo": "cajasuper", "color": [7, 256], "L": [1.5, 1.7], "D": [0.55, 0.65], "alto": 0.9, "info": "Caja de supermercado · 1,60 × 0,60 m + módulo 0,60 × 0,60 m"},
     {"nombre": "Caja", "tipo": "caja", "color": [7, 256], "L": [2.3, 2.5], "D": [0.85, 0.95], "alto": 1.0, "info": "Mostrador de caja · encimera 0,60 + baldas 0,30"}
   ]
 }
